@@ -1,0 +1,6 @@
+{
+  "name": "AFTERFALL",
+  "description": "AFTERFALL — Sobreviva ao Fim. Jogo de sobrevivência pós-apocalíptico 3D em terceira pessoa para Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

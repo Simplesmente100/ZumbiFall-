@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">AFTERFALL</string>
+    <string name="app_subtitle">SOBREVIVA AO FIM</string>
+    <string name="mode_solo_title">ÚLTIMO SOBREVIVENTE</string>
+    <string name="mode_solo_desc">Mundo individual persistente com sobrevivência completa, clima, radiação e construção.</string>
+    <string name="mode_pvp_title">LEI DA SOBREVIVÊNCIA</string>
+    <string name="mode_pvp_desc">PvP até 20 jogadores. Requer servidor dedicado (Fase 4 — backend pendente).</string>
+    <string name="mode_coop_title">NOVA ESPERANÇA</string>
+    <string name="mode_coop_desc">Cooperativo até 20 jogadores. Requer servidor dedicado (Fase 4 — backend pendente).</string>
+    <string name="action_continue">CONTINUAR</string>
+    <string name="action_new_world">NOVO MUNDO</string>
+    <string name="action_save">SALVAR</string>
+    <string name="action_resume">RETOMAR</string>
+    <string name="action_respawn">RENASCER</string>
+    <string name="action_menu">MENU</string>
+</resources>
