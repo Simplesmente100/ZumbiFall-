@@ -1,0 +1,148 @@
+{
+  "entities": {
+    "CloudWorldSave": {
+      "title": "CloudWorldSave",
+      "description": "Encrypted/serialized solo world backup stored privately per authenticated player.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this backup."
+        },
+        "slotId": {
+          "type": "string",
+          "description": "Save slot identifier (solo_slot_1..3)."
+        },
+        "seed": {
+          "type": "integer",
+          "description": "Deterministic world seed."
+        },
+        "gameDay": {
+          "type": "integer",
+          "description": "Current in-game survival day."
+        },
+        "timeOfDayHours": {
+          "type": "number",
+          "description": "Current in-game clock hour (0-24)."
+        },
+        "hardcoreMode": {
+          "type": "boolean",
+          "description": "Whether permadeath hardcore mode is enabled."
+        },
+        "killsCount": {
+          "type": "integer",
+          "description": "Total creatures eliminated."
+        },
+        "resourcesGatheredCount": {
+          "type": "integer",
+          "description": "Total resources gathered."
+        },
+        "payloadJson": {
+          "type": "string",
+          "description": "Serialized WorldSnapshot JSON backup."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "slotId",
+        "seed",
+        "gameDay",
+        "timeOfDayHours",
+        "hardcoreMode",
+        "killsCount",
+        "resourcesGatheredCount",
+        "payloadJson",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public survivor ranking record containing no PII.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this entry."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public survivor nickname."
+        },
+        "bestDay": {
+          "type": "integer",
+          "description": "Highest survival day reached."
+        },
+        "killsCount": {
+          "type": "integer",
+          "description": "Total creatures eliminated."
+        },
+        "questsClaimed": {
+          "type": "integer",
+          "description": "Total survival quests completed."
+        },
+        "reputation": {
+          "type": "integer",
+          "description": "Reputation score with survivor settlements."
+        },
+        "hardcoreRun": {
+          "type": "boolean",
+          "description": "Whether the best run is hardcore mode."
+        },
+        "weekKey": {
+          "type": "string",
+          "description": "ISO UTC week key (e.g. 2026-W52) for weekly challenges."
+        },
+        "weeklyScore": {
+          "type": "integer",
+          "description": "Weekly challenge points accumulated in weekKey."
+        },
+        "badges": {
+          "type": "array",
+          "description": "List of unlocked survivor badge IDs (max 12)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "bestDay",
+        "killsCount",
+        "questsClaimed",
+        "reputation",
+        "hardcoreRun",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/cloud_saves/{slotId}": {
+      "schema": { "$ref": "#/entities/CloudWorldSave" },
+      "description": "Per-user private cloud backup saves scoped strictly by Auth UID."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Community survivor leaderboard readable by signed-in users and writable strictly by the owner."
+    }
+  }
+}

@@ -2,25 +2,31 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Post-apocalyptic tactical survival palette
-val ObsidianBg = Color(0xFF101311)
-val CharcoalSurface = Color(0xFF191E1B)
-val AshSurfaceVariant = Color(0xFF232926)
-val TrenchBorder = Color(0xFF353E39)
+// Fallout Wasteland Retro-Industrial palette
+val ObsidianBg = Color(0xFF0E1110)
+val CharcoalSurface = Color(0xFF171C19)
+val AshSurfaceVariant = Color(0xFF222825)
+val TrenchBorder = Color(0xFF39433D)
 
-val RustedAmber = Color(0xFFE07A2F)
-val AmberDim = Color(0xFF8C4C1D)
-val HazardOchre = Color(0xFFD9A438)
-val BoneWhite = Color(0xFFEAE3D2)
-val AshMuted = Color(0xFF9EA69E)
+// Pip-Boy selectable accent palettes
+val PipAmber = Color(0xFFF2A640)
+val PipAmberDim = Color(0xFF8E551C)
+val PipGreen = Color(0xFF7BF07A)
+val PipGreenDim = Color(0xFF2F6E38)
+
+val RustedAmber = Color(0xFFE89038)
+val AmberDim = Color(0xFF8A4B1C)
+val HazardOchre = Color(0xFFDFAF42)
+val BoneWhite = Color(0xFFEEE8D8)
+val AshMuted = Color(0xFFA2ABA2)
 
 val OliveMoss = Color(0xFF6B7F58)
 val RadGreen = Color(0xFF93D13B)
-val HealthCrimson = Color(0xFFD64538)
-val WaterTeal = Color(0xFF3FA4C4)
-val StaminaGold = Color(0xFFE0B446)
-val SleepIndigo = Color(0xFF7B8FD9)
-val TempWarm = Color(0xFFE67E45)
-val TempCold = Color(0xFF56B4E9)
-val HudGlass = Color(0xB8111513)
-val HudGlassStrong = Color(0xE6141816)
+val HealthCrimson = Color(0xFFE04C3E)
+val WaterTeal = Color(0xFF47B0CE)
+val StaminaGold = Color(0xFFE6BE4F)
+val SleepIndigo = Color(0xFF8196E0)
+val TempWarm = Color(0xFFE98349)
+val TempCold = Color(0xFF5CB8EE)
+val HudGlass = Color(0xAD0D110F)
+val HudGlassStrong = Color(0xEB111614)

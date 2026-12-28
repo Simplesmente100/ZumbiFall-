@@ -88,6 +88,13 @@ object WorldGenerator {
             h = h * blend + 0.4f * (1f - blend)
         }
 
+        // Flatten Abandoned Hospital clearing (-76, 52)
+        val hospDist = hypot(x + 76f, z - 52f)
+        if (hospDist < 22f) {
+            val blend = ((hospDist - 13f) / 9f).coerceIn(0f, 1f)
+            h = h * blend + 0.35f * (1f - blend)
+        }
+
         // Carve contaminated lake basin in the southwest quadrant
         val lakeDist = hypot(x + 36f, z + 34f)
         if (lakeDist < 26f) {
@@ -116,6 +123,7 @@ object WorldGenerator {
 
         if (hypot(x + 48f, z + 10f) < 22f) return BiomeType.VILLAGE
         if (hypot(x - 92f, z - 82f) < 34f) return BiomeType.MILITARY
+        if (hypot(x + 76f, z - 52f) < 28f) return BiomeType.HOSPITAL
         if (hypot(x - 14f, z + 52f) < 20f) return BiomeType.GAS_STATION
         if (hypot(x + 36f, z + 34f) < 24f) return BiomeType.LAKE
         if (hypot(x - 52f, z + 48f) < 32f) return BiomeType.RAD_ZONE
@@ -129,6 +137,14 @@ object WorldGenerator {
     const val LAKE_CENTER_Z = -34f
     const val FISHING_DOCK_X = -18f
     const val FISHING_DOCK_Z = -22f
+    const val BUNKER_GEN_X = 87f
+    const val BUNKER_GEN_Z = 82f
+    const val BUNKER_VAULT_X = 95f
+    const val BUNKER_VAULT_Z = 84f
+    const val HOSPITAL_CENTER_X = -76f
+    const val HOSPITAL_CENTER_Z = 52f
+    const val HOSPITAL_CACHE_X = -72f
+    const val HOSPITAL_CACHE_Z = 56f
 
     fun isInRadiationZone(x: Float, z: Float): Boolean =
         hypot(x - 52f, z + 48f) < 31f
@@ -138,6 +154,15 @@ object WorldGenerator {
         val distDock = hypot(x - FISHING_DOCK_X, z - FISHING_DOCK_Z)
         return distDock < 5.5f || distLake in 11f..27.5f
     }
+
+    fun isNearBunkerGenerator(x: Float, z: Float): Boolean =
+        hypot(x - BUNKER_GEN_X, z - BUNKER_GEN_Z) < 4.2f
+
+    fun isNearBunkerVault(x: Float, z: Float): Boolean =
+        hypot(x - BUNKER_VAULT_X, z - BUNKER_VAULT_Z) < 4.2f
+
+    fun isNearHospitalCache(x: Float, z: Float): Boolean =
+        hypot(x - HOSPITAL_CACHE_X, z - HOSPITAL_CACHE_Z) < 4.2f
 
     fun generateSector(seed: Long): GeneratedSector {
         val rng = Random(seed)
@@ -166,6 +191,9 @@ object WorldGenerator {
             floatArrayOf(92f, 76f, 14f, 6.2f, 8f, 0f, 2f),
             floatArrayOf(108f, 88f, 7f, 10f, 7f, 0.1f, 2f),
             floatArrayOf(78f, 94f, 10f, 5.5f, 6f, -0.15f, 2f),
+            // Abandoned Hospital complex (SW/W)
+            floatArrayOf(-76f, 45f, 15f, 8.8f, 9f, 0.08f, 1f),
+            floatArrayOf(-88f, 56f, 6f, 6.2f, 10f, -0.05f, 0f),
             // Survivor Village shelters (W)
             floatArrayOf(-56f, -14f, 6f, 4.0f, 5f, 0.2f, 0f),
             floatArrayOf(-42f, -2f, 5f, 3.8f, 4.5f, -0.1f, 0f),
@@ -290,6 +318,11 @@ object WorldGenerator {
                     else -> ResourceType.TREE
                 }
                 BiomeType.VILLAGE -> if (rng.nextInt(100) < 50) ResourceType.WATER_BARREL else ResourceType.SUPPLY_CRATE
+                BiomeType.HOSPITAL -> when (rng.nextInt(100)) {
+                    in 0..45 -> ResourceType.HERB_PATCH
+                    in 46..78 -> ResourceType.SUPPLY_CRATE
+                    else -> ResourceType.TECH_CACHE
+                }
                 BiomeType.LAKE -> if (rng.nextInt(100) < 55) ResourceType.HERB_PATCH else ResourceType.ROCK
                 BiomeType.ROAD -> ResourceType.SCRAP
             }
@@ -308,25 +341,29 @@ object WorldGenerator {
             )
         }
 
-        // Creatures & Wild Animals distributed across all biomes
+        // Creatures & Wild Animals — Fallout-style calm exploration near spawn; hostiles inside dangerous zones
         val creatureSpawns = listOf(
-            Pair(CreatureType.INFECTED, Pair(18f, 16f)),
-            Pair(CreatureType.INFECTED, Pair(28f, 30f)),
-            Pair(CreatureType.RUNNER, Pair(38f, 24f)),
-            Pair(CreatureType.BRUTE, Pair(46f, 42f)),
-            Pair(CreatureType.INFECTED, Pair(-22f, -20f)),
-            Pair(CreatureType.RUNNER, Pair(44f, -34f)),
-            Pair(CreatureType.BRUTE, Pair(54f, -48f)),
-            Pair(CreatureType.BRUTE, Pair(94f, 88f)),
-            Pair(CreatureType.RUNNER, Pair(80f, 74f)),
-            Pair(CreatureType.INFECTED, Pair(14f, -34f)),
-            Pair(CreatureType.WOLF, Pair(-64f, 48f)),
-            Pair(CreatureType.WOLF, Pair(-78f, 64f)),
-            Pair(CreatureType.WOLF, Pair(115f, -35f)),
+            // Peaceful wildlife near camp, forest, and lake
             Pair(CreatureType.DEER, Pair(-18f, 28f)),
             Pair(CreatureType.DEER, Pair(-26f, -36f)),
             Pair(CreatureType.DEER, Pair(34f, -12f)),
             Pair(CreatureType.DEER, Pair(-70f, -22f)),
+            Pair(CreatureType.DEER, Pair(16f, -14f)),
+            // Distant outskirts wolves
+            Pair(CreatureType.WOLF, Pair(-84f, 70f)),
+            Pair(CreatureType.WOLF, Pair(115f, -35f)),
+            // Rad Zone (NE) — dangerous irradiated threats
+            Pair(CreatureType.ACID_SPITTER, Pair(46f, -46f)),
+            Pair(CreatureType.RUNNER, Pair(50f, -38f)),
+            Pair(CreatureType.BRUTE, Pair(56f, -50f)),
+            // Abandoned Hospital (NW) — clinical threats (alongside hospital_boss)
+            Pair(CreatureType.ACID_SPITTER, Pair(-68f, 46f)),
+            // Military Base (SE) — high-tier garrison (alongside bunker_boss)
+            Pair(CreatureType.RUNNER, Pair(82f, 76f)),
+            Pair(CreatureType.BRUTE, Pair(94f, 88f)),
+            Pair(CreatureType.NIGHT_ALPHA, Pair(88f, 72f)),
+            // Lone distant ruin patrol
+            Pair(CreatureType.INFECTED, Pair(42f, 38f)),
         )
         creatureSpawns.forEachIndexed { idx, (type, pos) ->
             creatures.add(
@@ -345,6 +382,38 @@ object WorldGenerator {
                 )
             )
         }
+        // Bunker boss guarding the vault inside the Military Base clearing
+        creatures.add(
+            CreatureEntity(
+                id = "bunker_boss",
+                type = CreatureType.BRUTE,
+                x = 92f,
+                y = heightAt(92f, 89f, seed),
+                z = 89f,
+                homeX = 92f,
+                homeZ = 89f,
+                rotationY = 3.14f,
+                hp = 240f,
+                patrolTargetX = 92f,
+                patrolTargetZ = 86f,
+            )
+        )
+        // Clinical Guardian boss guarding the Abandoned Hospital cache
+        creatures.add(
+            CreatureEntity(
+                id = "hospital_boss",
+                type = CreatureType.BRUTE,
+                x = -76f,
+                y = heightAt(-76f, 58f, seed),
+                z = 58f,
+                homeX = -76f,
+                homeZ = 58f,
+                rotationY = 0f,
+                hp = 210f,
+                patrolTargetX = -74f,
+                patrolTargetZ = 54f,
+            )
+        )
 
         return GeneratedSector(
             seed = seed,

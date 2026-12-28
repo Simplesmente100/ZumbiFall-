@@ -14,6 +14,7 @@ enum class BiomeType(val displayName: String, val baseTempC: Float, val baseRadR
     FARM("Fazenda Abandonada", 20f, 0.08f),
     ROAD("Rodovia do Colapso", 20f, 0.12f),
     MILITARY("Base Militar / Bunker", 17f, 0.85f),
+    HOSPITAL("Hospital Abandonado", 18f, 0.72f),
     GAS_STATION("Posto de Combustível", 20f, 0.30f),
     VILLAGE("Vila dos Sobreviventes", 19f, 0.01f),
     MOUNTAIN("Montanhas Áridas", 11f, 0.10f),
@@ -25,11 +26,13 @@ enum class WeatherType(
     val radBonus: Float,
     val rainIntensity: Float,
     val fogDensity: Float,
+    val hasLightning: Boolean = false,
 ) {
     CLEAR("Céu Limpo", 0f, 0f, 0f, 0.009f),
     OVERCAST("Nublado", -2f, 0.05f, 0f, 0.014f),
     RAIN("Chuva", -5f, 0.15f, 0.65f, 0.020f),
     STORM("Tempestade", -8f, 0.35f, 1.0f, 0.026f),
+    THUNDERSTORM("Tempestade Elétrica", -9f, 0.45f, 1.0f, 0.029f, hasLightning = true),
     RAD_STORM("Tempestade Radioativa", -4f, 4.5f, 0.8f, 0.032f),
     EXTREME_COLD("Frio Intenso", -14f, 0f, 0.15f, 0.022f),
 }
@@ -70,6 +73,9 @@ data class ItemDef(
     val harvestBonus: Float = 1f,
     val carryBonusKg: Float = 0f,
     val radMitigation: Float = 0f,
+    val rangedDamage: Float = 0f,
+    val ammoItemId: String? = null,
+    val projectileSpeed: Float = 0f,
 )
 
 data class InventorySlot(
@@ -90,6 +96,7 @@ data class CraftingRecipe(
     val ingredients: List<RecipeIngredient>,
     val category: ItemCategory,
     val requiredTechId: String? = null,
+    val requiresWorkbench: Boolean = false,
 )
 
 data class TechNode(
@@ -156,6 +163,10 @@ enum class BuildingType(
     val producesWater: Boolean = false,
     val isFarmPlot: Boolean = false,
     val isAnimalPen: Boolean = false,
+    val isStorage: Boolean = false,
+    val isWorkbench: Boolean = false,
+    val isBed: Boolean = false,
+    val isTrap: Boolean = false,
     val powerOutputKw: Float = 0f,
     val powerDemandKw: Float = 0f,
     val isBattery: Boolean = false,
@@ -163,15 +174,41 @@ enum class BuildingType(
     val requiredTechId: String? = null,
 ) {
     TENT("Barraca de Abrigo", listOf(RecipeIngredient("wood", 4), RecipeIngredient("scrap", 2)), 2.6f, 1.9f, 2.6f, 120f, providesShelter = true),
+    BED("Cama Improvisada", listOf(RecipeIngredient("wood", 4), RecipeIngredient("herb", 2)), 2.0f, 0.75f, 1.2f, 95f, providesShelter = true, isBed = true),
     WALL("Parede de Madeira", listOf(RecipeIngredient("wood", 3)), 3.2f, 2.3f, 0.35f, 180f),
+    SPIKE_TRAP("Armadilha de Espetos", listOf(RecipeIngredient("wood", 3), RecipeIngredient("scrap", 2)), 2.2f, 0.65f, 2.2f, 120f, isTrap = true),
     CAMPFIRE("Fogueira", listOf(RecipeIngredient("wood", 3), RecipeIngredient("stone", 2)), 1.0f, 0.4f, 1.0f, 80f, providesWarmth = true, providesLight = true),
     WATER_COLLECTOR("Reservatório", listOf(RecipeIngredient("wood", 2), RecipeIngredient("scrap", 3)), 1.3f, 1.4f, 1.3f, 110f, producesWater = true),
     FARM_PLOT("Horta Modular", listOf(RecipeIngredient("wood", 2), RecipeIngredient("berries", 1)), 2.0f, 0.25f, 2.0f, 90f, isFarmPlot = true),
     COOP("Galinheiro", listOf(RecipeIngredient("wood", 4), RecipeIngredient("scrap", 2), RecipeIngredient("berries", 1)), 2.4f, 1.4f, 2.0f, 110f, isAnimalPen = true),
+    STORAGE_CHEST("Baú de Armazenamento", listOf(RecipeIngredient("wood", 4), RecipeIngredient("scrap", 1)), 1.3f, 0.85f, 0.9f, 130f, isStorage = true),
+    WORKBENCH("Bancada de Trabalho", listOf(RecipeIngredient("wood", 5), RecipeIngredient("scrap", 3), RecipeIngredient("stone", 2)), 2.0f, 1.1f, 1.0f, 150f, isWorkbench = true),
     GENERATOR("Gerador a Combustível", listOf(RecipeIngredient("scrap", 5), RecipeIngredient("fuel", 1)), 1.4f, 1.1f, 1.1f, 150f, powerOutputKw = 20f),
     SOLAR_PANEL("Painel Solar", listOf(RecipeIngredient("scrap", 4), RecipeIngredient("radio_chip", 1)), 2.0f, 1.5f, 1.2f, 110f, powerOutputKw = 12f, requiredTechId = "tech_solar"),
     BATTERY("Bateria Industrial", listOf(RecipeIngredient("scrap", 4), RecipeIngredient("radio_chip", 1)), 1.1f, 1.3f, 1.0f, 140f, isBattery = true, requiredTechId = "tech_battery"),
-    FLOODLIGHT("Torre de Holofote", listOf(RecipeIngredient("wood", 2), RecipeIngredient("scrap", 3)), 1.0f, 3.0f, 1.0f, 110f, powerDemandKw = 6f, providesLight = true, requiredTechId = "tech_floodlight"),
+    FLOODLIGHT("Torre de Holofote", listOf(RecipeIngredient("wood", 2), RecipeIngredient("scrap", 3)), 1.0f, 3.0f, 1.0f, 110f, powerDemandKw = 6f, providesLight = true, requiredTechId = "tech_floodlight");
+
+    companion object {
+        fun wallUpgradeCost(currentLevel: Int): List<RecipeIngredient>? = when (currentLevel) {
+            1 -> listOf(RecipeIngredient("stone", 4), RecipeIngredient("wood", 1))
+            2 -> listOf(RecipeIngredient("scrap", 5), RecipeIngredient("stone", 2))
+            else -> null
+        }
+
+        fun wallMaxHpForLevel(level: Int): Float = when (level) {
+            1 -> 180f
+            2 -> 340f
+            3 -> 560f
+            else -> 180f
+        }
+
+        fun wallLabelForLevel(level: Int): String = when (level) {
+            1 -> "Muro de Madeira (Nv.1)"
+            2 -> "Muro de Pedra (Nv.2)"
+            3 -> "Muro de Aço (Nv.3)"
+            else -> "Muro"
+        }
+    }
 }
 
 data class BuildingPlacement(
@@ -182,6 +219,7 @@ data class BuildingPlacement(
     val z: Float,
     val rotationY: Float,
     val hp: Float,
+    val level: Int = 1,
     val plantedAtEpochSec: Long = 0L,
     val cropProgress: Float = 0f,
     val waterStored: Float = 0f,
@@ -262,17 +300,26 @@ enum class CreatureType(
     val attackRange: Float,
     val isPassive: Boolean = false,
     val fearsLight: Boolean = false,
+    val isRanged: Boolean = false,
     val lootItemId: String = "scrap",
 ) {
     INFECTED("Infectado", 65f, 1.7f, 4.1f, 11f, 16f, 1.7f, lootItemId = "scrap"),
     RUNNER("Corredor Mutante", 48f, 2.4f, 5.5f, 9f, 19f, 1.6f, fearsLight = true, lootItemId = "radio_chip"),
     BRUTE("Colosso", 125f, 1.3f, 3.0f, 20f, 13f, 2.0f, lootItemId = "blueprint"),
+    ACID_SPITTER("Cuspidor Ácido", 58f, 1.6f, 3.4f, 12f, 22f, 12.5f, isRanged = true, lootItemId = "antirad"),
+    NIGHT_ALPHA("Alfa Noturno", 92f, 2.8f, 6.2f, 16f, 23f, 1.8f, fearsLight = true, lootItemId = "radio_chip"),
     WOLF("Lobo Mutante", 55f, 2.6f, 5.8f, 12f, 20f, 1.6f, fearsLight = true, lootItemId = "raw_meat"),
     DEER("Veado Silvestre", 38f, 2.0f, 6.2f, 0f, 15f, 0f, isPassive = true, lootItemId = "raw_meat"),
 }
 
 enum class CreatureState {
-    PATROL, INVESTIGATE, CHASE, ATTACK, FLEE, DEAD
+    PATROL, SUSPICIOUS, INVESTIGATE, CHASE, ATTACK, FLEE, DEAD
+}
+
+enum class StealthStatus(val label: String) {
+    HIDDEN("OCULTO"),
+    CAUTION("CUIDADO"),
+    DANGER("PERIGO"),
 }
 
 data class CreatureEntity(
@@ -294,6 +341,7 @@ data class CreatureEntity(
     val attackCooldown: Float = 0f,
     val hitFlash: Float = 0f,
     val respawnTimer: Float = 0f,
+    val suspicion: Float = 0f,
 )
 
 data class PlayerStats(
@@ -324,6 +372,10 @@ data class PlayerState(
     val isMoving: Boolean = false,
     val walkCycle: Float = 0f,
     val attackAnimTimer: Float = 0f,
+    val dodgeTimer: Float = 0f,
+    val dodgeCooldown: Float = 0f,
+    val dodgeDirX: Float = 0f,
+    val dodgeDirZ: Float = 1f,
     val stats: PlayerStats = PlayerStats(),
     val equippedItemId: String? = null,
     val hasRadMask: Boolean = false,
@@ -352,6 +404,11 @@ enum class GraphicsQuality(
     HIGH_60FPS("Alto (60 FPS)", 2, 102f, 1.0f),
 }
 
+enum class HudAccentTheme(val displayName: String) {
+    AMBER("Âmbar"),
+    PHOSPHOR_GREEN("Verde Fósforo"),
+}
+
 data class HudPreferences(
     val controlScale: Float = 1.0f,
     val hudOpacity: Float = 0.88f,
@@ -360,6 +417,7 @@ data class HudPreferences(
     val audioEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
     val graphicsQuality: GraphicsQuality = GraphicsQuality.BALANCED,
+    val accentTheme: HudAccentTheme = HudAccentTheme.AMBER,
 )
 
 data class WorldSnapshot(
@@ -378,26 +436,87 @@ data class WorldSnapshot(
     val claimedQuestIds: Set<String> = emptySet(),
     val visitedBiomes: Set<BiomeType> = emptySet(),
     val fishCaughtCount: Int = 0,
+    val storage: List<InventorySlot> = emptyList(),
+    val bunkerState: BunkerState = BunkerState(),
+    val hospitalState: HospitalState = HospitalState(),
+    val weeklyProgress: WeeklyProgress = WeeklyProgress(),
+    val slotId: String = "solo_slot_1",
+    val isHardcore: Boolean = false,
     val reputation: Int = 10,
     val savedAtEpochSec: Long,
     val killsCount: Int,
     val resourcesGatheredCount: Int,
 )
 
+data class BunkerState(
+    val generatorPowered: Boolean = false,
+    val vaultOpened: Boolean = false,
+    val bossDefeated: Boolean = false,
+)
+
+data class HospitalState(
+    val bossDefeated: Boolean = false,
+    val cacheLooted: Boolean = false,
+)
+
+data class ProjectileEntity(
+    val id: String,
+    val x: Float,
+    val y: Float,
+    val z: Float,
+    val vx: Float,
+    val vy: Float,
+    val vz: Float,
+    val damage: Float,
+    val isBullet: Boolean,
+    val isEnemy: Boolean = false,
+    val isAcid: Boolean = false,
+    val ttl: Float = 2.0f,
+)
+
+enum class ParticleKind {
+    WOOD, STONE, BLOOD, WATER, SPARK
+}
+
+data class WorldParticle(
+    val x: Float,
+    val y: Float,
+    val z: Float,
+    val vx: Float,
+    val vy: Float,
+    val vz: Float,
+    val kind: ParticleKind,
+    val ttl: Float,
+    val maxTtl: Float,
+)
+
+data class SaveSlotSummary(
+    val slotId: String,
+    val label: String,
+    val exists: Boolean = false,
+    val summary: String = "Vazio",
+    val isHardcore: Boolean = false,
+)
+
 data class InteractionPrompt(
     val targetId: String,
     val label: String,
     val detail: String,
+    val targetX: Float = 0f,
+    val targetY: Float = 0f,
+    val targetZ: Float = 0f,
     val isEnemy: Boolean = false,
     val isHarvest: Boolean = false,
     val isBuilding: Boolean = false,
     val isVehicle: Boolean = false,
     val isNpc: Boolean = false,
     val isFishing: Boolean = false,
+    val isBunker: Boolean = false,
+    val isHospital: Boolean = false,
 )
 
 enum class ActivePanel {
-    NONE, INVENTORY, CRAFTING, BUILD, TECH_TREE, TRADE, JOURNAL, MAP, SETTINGS
+    NONE, INVENTORY, CRAFTING, BUILD, STORAGE, TECH_TREE, TRADE, JOURNAL, MAP, CLOUD_RANKING, SETTINGS
 }
 
 data class GameUiState(
@@ -435,6 +554,23 @@ data class GameUiState(
     val fishCaughtCount: Int = 0,
     val hasClaimableQuest: Boolean = false,
     val questWaypoint: Pair<Float, Float>? = null,
+    val storage: List<InventorySlot> = emptyList(),
+    val bunkerState: BunkerState = BunkerState(),
+    val hospitalState: HospitalState = HospitalState(),
+    val weeklyProgress: WeeklyProgress = WeeklyProgress(),
+    val hasClaimableWeekly: Boolean = false,
+    val lightningFlash: Float = 0f,
+    val projectiles: List<ProjectileEntity> = emptyList(),
+    val particles: List<WorldParticle> = emptyList(),
+    val nightSiegeActive: Boolean = false,
+    val activeSlotId: String = "solo_slot_1",
+    val isHardcore: Boolean = false,
+    val savedSlots: List<SaveSlotSummary> = listOf(
+        SaveSlotSummary("solo_slot_1", "Slot 1"),
+        SaveSlotSummary("solo_slot_2", "Slot 2"),
+        SaveSlotSummary("solo_slot_3", "Slot 3"),
+    ),
+    val tutorialDismissed: Boolean = false,
     val creatures: List<CreatureEntity> = emptyList(),
     val activeEvent: WorldEvent? = null,
     val prompt: InteractionPrompt? = null,
@@ -454,4 +590,5 @@ data class GameUiState(
     val isSaving: Boolean = false,
     val fpsEstimate: Int = 60,
     val geigerAlert: Boolean = false,
+    val stealthStatus: StealthStatus = StealthStatus.HIDDEN,
 )

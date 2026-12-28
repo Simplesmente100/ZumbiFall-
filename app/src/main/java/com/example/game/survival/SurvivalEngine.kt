@@ -135,8 +135,14 @@ object SurvivalEngine {
         }
     }
 
-    fun canCraft(inventory: List<InventorySlot>, recipe: CraftingRecipe, unlockedTech: Set<String> = emptySet()): Boolean {
+    fun canCraft(
+        inventory: List<InventorySlot>,
+        recipe: CraftingRecipe,
+        unlockedTech: Set<String> = emptySet(),
+        hasWorkbench: Boolean = true,
+    ): Boolean {
         if (recipe.requiredTechId != null && recipe.requiredTechId !in unlockedTech) return false
+        if (recipe.requiresWorkbench && !hasWorkbench) return false
         return recipe.ingredients.all { req ->
             inventory.sumOf { if (it.itemId == req.itemId) it.quantity else 0 } >= req.quantity
         }
@@ -172,8 +178,36 @@ object SurvivalEngine {
         return out
     }
 
-    fun craft(inventory: List<InventorySlot>, recipe: CraftingRecipe, unlockedTech: Set<String> = emptySet()): Pair<List<InventorySlot>, Boolean> {
-        if (!canCraft(inventory, recipe, unlockedTech)) return inventory to false
+    fun degradeItem(inventory: List<InventorySlot>, itemId: String, amount: Int = 2): List<InventorySlot> {
+        val idx = inventory.indexOfFirst { it.itemId == itemId }
+        if (idx < 0) return inventory
+        val mutable = inventory.toMutableList()
+        val cur = mutable[idx]
+        val nextDur = (cur.durability - amount).coerceAtLeast(1)
+        mutable[idx] = cur.copy(durability = nextDur)
+        return mutable
+    }
+
+    fun repairItemWithScrap(inventory: List<InventorySlot>, itemId: String): Pair<List<InventorySlot>, Boolean> {
+        val idx = inventory.indexOfFirst { it.itemId == itemId }
+        if (idx < 0) return inventory to false
+        val maxDur = ItemCatalog.get(itemId)?.maxDurability ?: 100
+        if (inventory[idx].durability >= maxDur) return inventory to false
+        val scrapCount = inventory.sumOf { if (it.itemId == "scrap") it.quantity else 0 }
+        if (scrapCount < 1) return inventory to false
+        val afterScrap = removeItem(inventory, "scrap", 1).toMutableList()
+        val newIdx = afterScrap.indexOfFirst { it.itemId == itemId }
+        if (newIdx >= 0) afterScrap[newIdx] = afterScrap[newIdx].copy(durability = maxDur)
+        return afterScrap to true
+    }
+
+    fun craft(
+        inventory: List<InventorySlot>,
+        recipe: CraftingRecipe,
+        unlockedTech: Set<String> = emptySet(),
+        hasWorkbench: Boolean = true,
+    ): Pair<List<InventorySlot>, Boolean> {
+        if (!canCraft(inventory, recipe, unlockedTech, hasWorkbench)) return inventory to false
         var updated = inventory
         recipe.ingredients.forEach { req -> updated = removeItem(updated, req.itemId, req.quantity) }
         updated = addItem(updated, recipe.outputItemId, recipe.outputQuantity)
@@ -182,4 +216,77 @@ object SurvivalEngine {
 
     fun maxWeightKg(player: PlayerState): Float =
         25f + if (player.hasReinforcedPack) (ItemCatalog.get("backpack")?.carryBonusKg ?: 18f) else 0f
+
+    data class RestResult(
+        val allowed: Boolean,
+        val reason: String,
+        val player: PlayerState,
+        val newDay: Int,
+        val newTimeHours: Float,
+    )
+
+    fun restInBed(
+        player: PlayerState,
+        gameDay: Int,
+        timeOfDayHours: Float,
+        nightSiegeActive: Boolean,
+        ambientRadRate: Float,
+    ): RestResult {
+        if (nightSiegeActive) {
+            return RestResult(false, "Cerco Noturno ativo! Defenda a base antes de dormir.", player, gameDay, timeOfDayHours)
+        }
+        if (ambientRadRate >= 1.2f) {
+            return RestResult(false, "Radiação alta demais para descansar com segurança.", player, gameDay, timeOfDayHours)
+        }
+        val isNightOrEvening = timeOfDayHours >= 18f || timeOfDayHours < 5.5f
+        val nextDay = if (timeOfDayHours >= 18f) gameDay + 1 else gameDay
+        val nextTime = if (isNightOrEvening) 6.0f else (timeOfDayHours + 4f).coerceAtMost(18.5f)
+        val s = player.stats
+        val restedStats = s.copy(
+            sleep = (s.sleep + 68f).coerceIn(0f, 100f),
+            health = (s.health + 24f).coerceIn(0f, 100f),
+            stamina = 100f,
+            hunger = (s.hunger - 12f).coerceIn(0f, 100f),
+            thirst = (s.thirst - 14f).coerceIn(0f, 100f),
+        )
+        return RestResult(
+            allowed = true,
+            reason = if (isNightOrEvening) "Você descansou até o amanhecer (06:00)." else "Cochilo reparador concluído (+4h).",
+            player = player.copy(stats = restedStats),
+            newDay = nextDay,
+            newTimeHours = nextTime,
+        )
+    }
+
+    data class WallUpgradeResult(
+        val success: Boolean,
+        val buildings: List<BuildingPlacement>,
+        val inventory: List<InventorySlot>,
+        val message: String,
+    )
+
+    fun upgradeWall(
+        buildings: List<BuildingPlacement>,
+        wallId: String,
+        inventory: List<InventorySlot>,
+    ): WallUpgradeResult {
+        val idx = buildings.indexOfFirst { it.id == wallId && it.type == com.example.game.core.BuildingType.WALL }
+        if (idx < 0) return WallUpgradeResult(false, buildings, inventory, "Muro não encontrado.")
+        val wall = buildings[idx]
+        val cost = com.example.game.core.BuildingType.wallUpgradeCost(wall.level)
+            ?: return WallUpgradeResult(false, buildings, inventory, "Muro já está no nível máximo (Aço Nv.3).")
+        val hasMaterials = cost.all { req -> inventory.sumOf { if (it.itemId == req.itemId) it.quantity else 0 } >= req.quantity }
+        if (!hasMaterials) {
+            val need = cost.joinToString(", ") { "${it.quantity}x ${ItemCatalog.get(it.itemId)?.name ?: it.itemId}" }
+            return WallUpgradeResult(false, buildings, inventory, "Faltam materiais: $need.")
+        }
+        var nextInv = inventory
+        cost.forEach { req -> nextInv = removeItem(nextInv, req.itemId, req.quantity) }
+        val nextLevel = wall.level + 1
+        val nextHp = com.example.game.core.BuildingType.wallMaxHpForLevel(nextLevel)
+        val updated = buildings.toMutableList()
+        updated[idx] = wall.copy(level = nextLevel, hp = nextHp)
+        val label = com.example.game.core.BuildingType.wallLabelForLevel(nextLevel)
+        return WallUpgradeResult(true, updated, nextInv, "Evoluído para $label!")
+    }
 }

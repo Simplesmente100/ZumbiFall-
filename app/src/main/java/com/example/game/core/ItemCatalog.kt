@@ -28,6 +28,10 @@ object ItemCatalog {
         ItemDef("spear", "Lança de Sucata", ItemCategory.TOOL, 1.5f, 90, ItemRarity.UNCOMMON, meleeDamage = 34f, harvestBonus = 1.3f, description = "Arma de alcance médio para enfrentar infectados."),
         ItemDef("pickaxe", "Picareta Tática", ItemCategory.TOOL, 2.1f, 120, ItemRarity.UNCOMMON, meleeDamage = 24f, harvestBonus = 2.0f, description = "Otimizada para quebrar rochas e pilhas de sucata."),
         ItemDef("fishing_rod", "Vara de Pesca", ItemCategory.TOOL, 0.8f, 80, ItemRarity.COMMON, meleeDamage = 6f, description = "Dobra a chance e o rendimento ao pescar no Lago Contaminado."),
+        ItemDef("bow", "Arco Improvisado", ItemCategory.TOOL, 1.3f, 90, ItemRarity.UNCOMMON, meleeDamage = 8f, rangedDamage = 38f, ammoItemId = "arrow", projectileSpeed = 28f, description = "Arma silenciosa à distância. Usa Flechas."),
+        ItemDef("arrow", "Flecha de Madeira", ItemCategory.TOOL, 0.08f, 100, ItemRarity.COMMON, description = "Munição para o Arco Improvisado."),
+        ItemDef("pistol", "Pistola 9mm", ItemCategory.TOOL, 1.1f, 120, ItemRarity.RARE, meleeDamage = 10f, rangedDamage = 52f, ammoItemId = "ammo", projectileSpeed = 44f, description = "Arma de fogo poderosa encontrada no Bunker ou fabricada na Bancada."),
+        ItemDef("ammo", "Munição 9mm", ItemCategory.TOOL, 0.05f, 100, ItemRarity.UNCOMMON, description = "Projéteis para a Pistola 9mm."),
         ItemDef("rad_mask", "Máscara Antirradiação", ItemCategory.EQUIPMENT, 0.9f, 150, ItemRarity.RARE, radMitigation = 0.72f, description = "Reduz em 72% a exposição à radiação ambiental."),
         ItemDef("backpack", "Mochila Reforçada", ItemCategory.EQUIPMENT, 1.2f, rarity = ItemRarity.RARE, carryBonusKg = 18f, description = "Aumenta a capacidade de carga de 25 kg para 43 kg."),
     ).associateBy { it.id }
@@ -78,14 +82,18 @@ object ItemCatalog {
         CraftingRecipe("craft_cooked_fish", "cooked_fish", 1, listOf(RecipeIngredient("raw_fish", 1), RecipeIngredient("wood", 1)), ItemCategory.FOOD),
         CraftingRecipe("craft_boiled_egg", "boiled_egg", 2, listOf(RecipeIngredient("egg", 2), RecipeIngredient("wood", 1)), ItemCategory.FOOD),
         CraftingRecipe("craft_antirad", "antirad", 1, listOf(RecipeIngredient("herb", 3), RecipeIngredient("clean_water", 1)), ItemCategory.MEDICAL),
-        CraftingRecipe("craft_medkit", "medkit", 1, listOf(RecipeIngredient("bandage", 2), RecipeIngredient("antirad", 1)), ItemCategory.MEDICAL, requiredTechId = "tech_medkit_adv"),
-        CraftingRecipe("craft_repair_kit", "repair_kit", 1, listOf(RecipeIngredient("scrap", 4), RecipeIngredient("fuel", 1)), ItemCategory.TOOL, requiredTechId = "tech_mechanics"),
+        CraftingRecipe("craft_medkit", "medkit", 1, listOf(RecipeIngredient("bandage", 2), RecipeIngredient("antirad", 1)), ItemCategory.MEDICAL, requiredTechId = "tech_medkit_adv", requiresWorkbench = true),
+        CraftingRecipe("craft_repair_kit", "repair_kit", 1, listOf(RecipeIngredient("scrap", 4), RecipeIngredient("fuel", 1)), ItemCategory.TOOL, requiredTechId = "tech_mechanics", requiresWorkbench = true),
         CraftingRecipe("craft_axe", "axe", 1, listOf(RecipeIngredient("wood", 3), RecipeIngredient("stone", 2)), ItemCategory.TOOL),
         CraftingRecipe("craft_pickaxe", "pickaxe", 1, listOf(RecipeIngredient("wood", 2), RecipeIngredient("scrap", 3)), ItemCategory.TOOL),
         CraftingRecipe("craft_spear", "spear", 1, listOf(RecipeIngredient("wood", 3), RecipeIngredient("scrap", 2)), ItemCategory.TOOL),
         CraftingRecipe("craft_fishing_rod", "fishing_rod", 1, listOf(RecipeIngredient("wood", 2), RecipeIngredient("scrap", 1)), ItemCategory.TOOL),
-        CraftingRecipe("craft_rad_mask", "rad_mask", 1, listOf(RecipeIngredient("scrap", 4), RecipeIngredient("herb", 2), RecipeIngredient("fuel", 1)), ItemCategory.EQUIPMENT),
-        CraftingRecipe("craft_backpack", "backpack", 1, listOf(RecipeIngredient("wood", 4), RecipeIngredient("scrap", 4)), ItemCategory.EQUIPMENT),
+        CraftingRecipe("craft_bow", "bow", 1, listOf(RecipeIngredient("wood", 4), RecipeIngredient("scrap", 1)), ItemCategory.TOOL),
+        CraftingRecipe("craft_arrow", "arrow", 5, listOf(RecipeIngredient("wood", 2), RecipeIngredient("stone", 1)), ItemCategory.TOOL),
+        CraftingRecipe("craft_pistol", "pistol", 1, listOf(RecipeIngredient("scrap", 8), RecipeIngredient("radio_chip", 1)), ItemCategory.TOOL, requiresWorkbench = true),
+        CraftingRecipe("craft_ammo", "ammo", 6, listOf(RecipeIngredient("scrap", 2), RecipeIngredient("fuel", 1)), ItemCategory.TOOL, requiresWorkbench = true),
+        CraftingRecipe("craft_rad_mask", "rad_mask", 1, listOf(RecipeIngredient("scrap", 4), RecipeIngredient("herb", 2), RecipeIngredient("fuel", 1)), ItemCategory.EQUIPMENT, requiresWorkbench = true),
+        CraftingRecipe("craft_backpack", "backpack", 1, listOf(RecipeIngredient("wood", 4), RecipeIngredient("scrap", 4)), ItemCategory.EQUIPMENT, requiresWorkbench = true),
     )
 
     val tradeOffers: List<TradeOffer> = listOf(

@@ -47,12 +47,13 @@ object WeatherSystem {
         val roll = rng.nextInt(100)
         val isNight = hours < 6f || hours > 19.5f
         return when {
-            roll < 36 -> WeatherType.CLEAR
-            roll < 56 -> WeatherType.OVERCAST
-            roll < 74 -> WeatherType.RAIN
-            roll < 84 -> WeatherType.STORM
-            roll < 92 -> WeatherType.RAD_STORM
-            isNight || roll >= 92 -> WeatherType.EXTREME_COLD
+            roll < 32 -> WeatherType.CLEAR
+            roll < 50 -> WeatherType.OVERCAST
+            roll < 66 -> WeatherType.RAIN
+            roll < 76 -> WeatherType.STORM
+            roll < 85 -> WeatherType.THUNDERSTORM
+            roll < 93 -> WeatherType.RAD_STORM
+            isNight || roll >= 93 -> WeatherType.EXTREME_COLD
             else -> WeatherType.CLEAR
         }
     }

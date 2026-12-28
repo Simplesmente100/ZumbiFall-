@@ -8,17 +8,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.R
 
-val BarlowCondensedFamily = FontFamily(
-    Font(R.font.barlow_condensed, FontWeight.Normal),
-    Font(R.font.barlow_condensed, FontWeight.Medium),
-    Font(R.font.barlow_condensed, FontWeight.Bold),
-)
-
-val RajdhaniFamily = FontFamily(
-    Font(R.font.rajdhani, FontWeight.Normal),
-    Font(R.font.rajdhani, FontWeight.Medium),
-    Font(R.font.rajdhani, FontWeight.SemiBold),
-    Font(R.font.rajdhani, FontWeight.Bold),
+val SpaceGroteskFamily = FontFamily(
+    Font(R.font.space_grotesk, FontWeight.Normal),
+    Font(R.font.space_grotesk, FontWeight.Medium),
+    Font(R.font.space_grotesk, FontWeight.Bold),
 )
 
 val JetBrainsMonoFamily = FontFamily(
@@ -29,42 +22,42 @@ val JetBrainsMonoFamily = FontFamily(
 
 val Typography = Typography(
     displayLarge = TextStyle(
-        fontFamily = BarlowCondensedFamily,
+        fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 52.sp,
-        lineHeight = 56.sp,
-        letterSpacing = 4.sp,
+        fontSize = 50.sp,
+        lineHeight = 54.sp,
+        letterSpacing = 3.sp,
     ),
     displayMedium = TextStyle(
-        fontFamily = BarlowCondensedFamily,
+        fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 36.sp,
-        lineHeight = 40.sp,
-        letterSpacing = 2.sp,
+        fontSize = 34.sp,
+        lineHeight = 38.sp,
+        letterSpacing = 1.6.sp,
     ),
     headlineSmall = TextStyle(
-        fontFamily = BarlowCondensedFamily,
+        fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-        lineHeight = 26.sp,
-        letterSpacing = 1.5.sp,
+        fontSize = 20.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 1.2.sp,
     ),
     titleMedium = TextStyle(
-        fontFamily = RajdhaniFamily,
+        fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 16.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.8.sp,
+        fontSize = 15.sp,
+        lineHeight = 19.sp,
+        letterSpacing = 0.6.sp,
     ),
     bodyMedium = TextStyle(
-        fontFamily = RajdhaniFamily,
-        fontWeight = FontWeight.Medium,
+        fontFamily = SpaceGroteskFamily,
+        fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 18.sp,
     ),
     bodySmall = TextStyle(
-        fontFamily = RajdhaniFamily,
-        fontWeight = FontWeight.Medium,
+        fontFamily = SpaceGroteskFamily,
+        fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp,
     ),
@@ -73,7 +66,7 @@ val Typography = Typography(
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 14.sp,
-        letterSpacing = 0.5.sp,
+        letterSpacing = 0.6.sp,
     ),
     labelSmall = TextStyle(
         fontFamily = JetBrainsMonoFamily,
